@@ -1,4 +1,4 @@
-# 该列表为需要使用快速代理的网站
+# 该列表为需要使用快速代理的网站（已移除与 MetaCubeX github / microsoft / xai / gfw 同出口重复及内部关键词重复的规则）
 
 DOMAIN-SUFFIX,trae.ai
 DOMAIN-SUFFIX,aws.dev
@@ -6,21 +6,15 @@ DOMAIN-KEYWORD,pornhub
 DOMAIN-SUFFIX,getutm.app
 DOMAIN-SUFFIX,manus.im
 DOMAIN-SUFFIX,capcut.com
-DOMAIN-SUFFIX,diabrowser.com
-DOMAIN-SUFFIX,diabrowser.engineering
 DOMAIN-KEYWORD,diabrowser
 DOMAIN-SUFFIX,gle
 DOMAIN-SUFFIX,krea.ai
-DOMAIN-SUFFIX,lmarena.ai
 DOMAIN-SUFFIX,arc.net
-DOMAIN-SUFFIX,linux.do
 DOMAIN-SUFFIX,adobe.com
-DOMAIN-SUFFIX,grokipedia.com
 DOMAIN-SUFFIX,openclaw.ai
 DOMAIN-SUFFIX,jina.ai
 DOMAIN-SUFFIX,aisa.one
 DOMAIN-SUFFIX,vercel.com
-DOMAIN-SUFFIX,roblox.com
 DOMAIN-SUFFIX,rbxcdn.com
 DOMAIN-SUFFIX,folo.is
 DOMAIN-SUFFIX,giftly.com
@@ -33,6 +27,6 @@ DOMAIN-SUFFIX,tiktokcdn.com
 DOMAIN-SUFFIX,ibyteimg.com
 DOMAIN-SUFFIX,capcutapi.com
 DOMAIN-SUFFIX,byteintl.com
-DOMAIN-SUFFIX,clarity.ms
 DOMAIN-SUFFIX,www.liaocaoxuezhe.com
 DOMAIN-SUFFIX,tabbit.ai
+DOMAIN-SUFFIX,brew.sh

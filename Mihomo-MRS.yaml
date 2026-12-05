@@ -1,0 +1,509 @@
+# Mihomo (Clash Meta) 原生 MRS 规则集配置模板
+# 适用客户端：
+#   - 软路由 OpenClash（Meta 内核，可直接配合 Sub-Store 节点集合，告别定时重启）
+#   - macOS：Clash Verge Rev / Clash Party (mihomo-party)
+#   - Android 11：FlClash / Clash Meta for Android (CMFA)
+#
+# 使用说明：
+#   1. 将下方 proxy-providers.all-nodes.url 通过 Sub-Store「文件」动态替换（或本地替换）为你自己的 Sub-Store Clash Meta 订阅链接（请勿将含私密 token 的链接提交到公开仓库）。
+#   2. 建议在 Sub-Store 节点排序中按 sv-reality-t3 → sv-hy2-t3 → t3-reality-direct → ali-* → us-east-* 排序，确保 lyd-t3 / lyd-sv-t3 的 fallback 严格按优先级容灾。
+#   3. 外部规则集全部使用 MetaCubeX/meta-rules-dat 每日自动构建的二进制 .mrs 文件，内置热更新（interval: 86400），无需重启内核。
+
+mixed-port: 7890
+allow-lan: true
+bind-address: "*"
+mode: rule
+log-level: info
+ipv6: true
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: strict
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  parse-pure-ip: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - "Mijia Cloud"
+    - "+.push.apple.com"
+    - "+.jumpdesktop.com"
+
+dns:
+  enable: true
+  ipv6: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  respect-rules: true
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  fallback:
+    - https://dns.google/dns-query
+    - https://cloudflare-dns.com/dns-query
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+      - 240.0.0.0/4
+      - 0.0.0.0/32
+  nameserver-policy:
+    "+.jumpdesktop.com":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+    "rule-set:cn":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.jumpdesktop.com"
+    - "localhost.ptlogin2.qq.com"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.*.com"
+    - "ntp.*.com"
+
+# 节点订阅集合（请通过 Sub-Store「文件」或本地替换为你的 Sub-Store Clash Meta 订阅地址）
+proxy-providers:
+  all-nodes:
+    type: http
+    url: "https://REPLACE_WITH_YOUR_SUB_STORE_URL"
+    path: ./proxy_providers/all-nodes.yaml
+    interval: 3600
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+      timeout: 5000
+
+# 公共锚点
+x-safe-proxies: &safe-proxies
+  - lyd-t3
+  - lyd-sv-t3
+  - lyd
+  - lyd-sv
+  - 所有-自动
+  - lyd-cf
+  - 港台日新韩-自动
+  - 台日新韩-自动
+  - 香港-自动
+  - 台湾-自动
+  - 日本-自动
+  - 新加坡-自动
+  - 韩国-自动
+  - 美国-自动
+  - 其他-自动
+  - REJECT
+
+x-fast-proxies: &fast-proxies
+  - lyd-sv
+  - lyd-sv-t3
+  - lyd-t3
+  - 所有-自动
+  - lyd
+  - DIRECT
+  - lyd-cf
+  - 港台日新韩-自动
+  - 台日新韩-自动
+  - 香港-自动
+  - 台湾-自动
+  - 日本-自动
+  - 新加坡-自动
+  - 韩国-自动
+  - 美国-自动
+  - 其他-自动
+  - REJECT
+
+x-url-test: &url-test-base
+  type: url-test
+  use:
+    - all-nodes
+  url: https://www.gstatic.com/generate_204
+  interval: 60
+  tolerance: 50
+  timeout: 5000
+
+proxy-groups:
+  # ========== 策略组：安全组（Fail-Closed，默认走 lyd-t3，严禁 DIRECT） ==========
+  - name: 🤖 AI-Proxy
+    type: select
+    proxies: *safe-proxies
+
+  - name: 🔒 Proxy-Safe
+    type: select
+    proxies: *safe-proxies
+
+  - name: tiger-trade
+    type: select
+    proxies: *safe-proxies
+
+  # ========== 策略组：高速/媒体组（默认走 lyd-sv 美西直出） ==========
+  - name: 🚀 Proxy-Quick
+    type: select
+    proxies: *fast-proxies
+
+  - name: 📘 GitHub
+    type: select
+    proxies: *fast-proxies
+
+  - name: 📺 YouTube
+    type: select
+    proxies: *fast-proxies
+
+  - name: 🐦 X
+    type: select
+    proxies: *fast-proxies
+
+  # ========== 策略组：其他分流 ==========
+  - name: ✨ Cursor
+    type: select
+    proxies:
+      - lyd-cf
+      - lyd-sv-t3
+      - lyd-t3
+      - lyd
+      - lyd-sv
+      - DIRECT
+      - 所有-自动
+      - 港台日新韩-自动
+      - 台日新韩-自动
+      - 香港-自动
+      - 台湾-自动
+      - 日本-自动
+      - 新加坡-自动
+      - 韩国-自动
+      - 美国-自动
+      - 其他-自动
+      - REJECT
+
+  - name: 👯‍♂️ TikTok
+    type: select
+    proxies:
+      - lyd-t3
+      - lyd-sv-t3
+      - lyd-sv
+      - lyd
+      - DIRECT
+      - 所有-自动
+      - lyd-cf
+      - 港台日新韩-自动
+      - 台日新韩-自动
+      - 香港-自动
+      - 台湾-自动
+      - 日本-自动
+      - 新加坡-自动
+      - 韩国-自动
+      - 美国-自动
+      - 其他-自动
+      - REJECT
+
+  - name: 🌍 国外
+    type: select
+    proxies: *fast-proxies
+
+  - name: ⚡ SpeedTest
+    type: select
+    proxies: *fast-proxies
+
+  - name: 🏡 Direct
+    type: select
+    proxies:
+      - DIRECT
+      - lyd-sv
+      - lyd-sv-t3
+      - lyd-t3
+      - lyd
+      - 所有-自动
+      - lyd-cf
+      - 港台日新韩-自动
+      - 台日新韩-自动
+      - 香港-自动
+      - 台湾-自动
+      - 日本-自动
+      - 新加坡-自动
+      - 韩国-自动
+      - 美国-自动
+      - 其他-自动
+      - REJECT
+
+  - name: 🏠 国内
+    type: select
+    proxies:
+      - DIRECT
+      - lyd-sv
+      - lyd-sv-t3
+      - lyd-t3
+      - 所有-自动
+      - lyd-cf
+      - 港台日新韩-自动
+      - 台日新韩-自动
+      - 香港-自动
+      - 台湾-自动
+      - 日本-自动
+      - 新加坡-自动
+      - 韩国-自动
+      - 美国-自动
+      - 其他-自动
+      - REJECT
+
+  # ========== 节点组：自建 T3 容灾、SV 中转 T3、SV 美西直出 ==========
+  # lyd-t3：全部出口为 T3 固定纯净 IP 的多路径 fallback 容灾（SV 中转 T3 + 新/原 T3 直连 + ALI 中转 T3，排除 CF worker）
+  - name: lyd-t3
+    type: fallback
+    use:
+      - all-nodes
+    filter: "(?i)(sv-reality-t3|sv-hy2-t3|t3-reality-direct|ali-|us-east-)"
+    exclude-filter: "(?i)worker"
+    url: https://www.gstatic.com/generate_204
+    interval: 60
+    timeout: 5000
+
+  # lyd-sv-t3：仅包含通过 raksmart-sv 中转到达 T3 的节点（sv-reality-t3 → sv-hy2-t3）
+  - name: lyd-sv-t3
+    type: fallback
+    use:
+      - all-nodes
+    filter: "(?i)(sv-reality-t3|sv-hy2-t3)"
+    url: https://www.gstatic.com/generate_204
+    interval: 60
+    timeout: 5000
+
+  # lyd-sv：raksmart-sv 美西直出高速组（sv-hy2-direct / sv-reality-direct）
+  - name: lyd-sv
+    <<: *url-test-base
+    filter: "(?i)(sv-hy2-direct|sv-reality-direct)"
+
+  # lyd：包含除 lyd-cf 之外的所有自建节点
+  - name: lyd
+    <<: *url-test-base
+    filter: "(?i)(sv-|t3-|us-east-|ali-|ap-northeast-)"
+
+  - name: 所有-自动
+    <<: *url-test-base
+    exclude-filter: "(?i)(us-east-|ali-|ap-northeast-|CF随机节点|sv-|t3-)"
+
+  - name: lyd-cf
+    <<: *url-test-base
+    filter: "(CF随机节点)"
+
+  - name: 港台日新韩-自动
+    <<: *url-test-base
+    filter: "(广港|广台|广日|广新|广韩|广美|香港|HK|Hong Kong|🇭🇰|HongKong|台湾|TW|Tai Wan|🇹🇼|🇨🇳|TaiWan|Taiwan|日本|JP|川日|东京|大阪|泉日|埼玉|沪日|深日|🇯🇵|Japan|新加坡|SG|坡|狮城|🇸🇬|Singapore|韩国|KR|首尔|春川|🇰🇷|Korea)"
+
+  - name: 台日新韩-自动
+    <<: *url-test-base
+    filter: "(广台|广日|广新|广韩|广美|台湾|TW|Tai Wan|Taiwan|🇹🇼|🇨🇳|TaiWan|日本|JP|川日|东京|大阪|泉日|埼玉|沪日|深日|🇯🇵|Japan|新加坡|SG|坡|狮城|🇸🇬|Singapore|韩国|KR|首尔|春川|🇰🇷|Korea)"
+
+  - name: 香港-自动
+    <<: *url-test-base
+    filter: "(广港|香港|HK|Hong Kong|🇭🇰|HongKong)"
+
+  - name: 台湾-自动
+    <<: *url-test-base
+    filter: "(广台|台湾|台灣|TW|Tai Wan|🇹🇼|🇨🇳|TaiWan|Taiwan)"
+
+  - name: 日本-自动
+    <<: *url-test-base
+    filter: "(广日|日本|JP|川日|东京|大阪|泉日|埼玉|沪日|深日|🇯🇵|Japan)"
+
+  - name: 新加坡-自动
+    <<: *url-test-base
+    filter: "(广新|新加坡|SG|坡|狮城|🇸🇬|Singapore)"
+
+  - name: 韩国-自动
+    <<: *url-test-base
+    filter: "(广韩|韩国|韓國|KR|首尔|春川|🇰🇷|Korea)"
+
+  - name: 美国-自动
+    <<: *url-test-base
+    filter: "(广美|美|US|纽约|波特兰|达拉斯|俄勒|凤凰城|费利蒙|硅谷|拉斯|洛杉|圣何塞|圣克拉|西雅|芝加|🇺🇸|United States)"
+
+  - name: 其他-自动
+    <<: *url-test-base
+    filter: "(波|柬|尼|也|克|比|尔|立|冰|秘|耳|利|埃|希|孟|芬|愛|澳|英|德|南|意|法|拿|墨|印|越|俄|瑞|智|荷|比|巴|沙|班|泰|德|烏|以|Australia|Konghwaguk)"
+
+# 规则集提供者：自定义 list + MetaCubeX 官方每日更新 .mrs 二进制规则（统一通过 lyd-sv 高速拉取 GitHub）
+x-rule-custom: &rule-custom
+  type: http
+  behavior: classical
+  format: text
+  interval: 3600
+  proxy: lyd-sv
+
+x-rule-mrs-domain: &rule-mrs-domain
+  type: http
+  behavior: domain
+  format: mrs
+  interval: 86400
+  proxy: lyd-sv
+
+x-rule-mrs-ipcidr: &rule-mrs-ipcidr
+  type: http
+  behavior: ipcidr
+  format: mrs
+  interval: 86400
+  proxy: lyd-sv
+
+rule-providers:
+  # 自定义维护规则（gaoxiaoaigc/clash）
+  g-proxy-safe:
+    <<: *rule-custom
+    url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Proxy-Safe.list
+    path: ./ruleset/g-proxy-safe.list
+
+  g-proxy-quick:
+    <<: *rule-custom
+    url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Proxy-Quick.list
+    path: ./ruleset/g-proxy-quick.list
+
+  g-proxy-speedtest:
+    <<: *rule-custom
+    url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Proxy-SpeedTest.list
+    path: ./ruleset/g-proxy-speedtest.list
+
+  g-direct:
+    <<: *rule-custom
+    url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Direct.list
+    path: ./ruleset/g-direct.list
+
+  g-cursor:
+    <<: *rule-custom
+    url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Cursor.list
+    path: ./ruleset/g-cursor.list
+
+  g-tiger-trade:
+    <<: *rule-custom
+    url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/tiger-trade.list
+    path: ./ruleset/g-tiger-trade.list
+
+  # MetaCubeX/meta-rules-dat 官方 .mrs 二进制规则集
+  openai:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs
+    path: ./ruleset/openai.mrs
+
+  anthropic:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.mrs
+    path: ./ruleset/anthropic.mrs
+
+  google-gemini:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.mrs
+    path: ./ruleset/google-gemini.mrs
+
+  category-ai-non-cn:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs
+    path: ./ruleset/category-ai-non-cn.mrs
+
+  apple:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
+    path: ./ruleset/apple.mrs
+
+  github:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
+    path: ./ruleset/github.mrs
+
+  tiktok:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs
+    path: ./ruleset/tiktok.mrs
+
+  youtube:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
+    path: ./ruleset/youtube.mrs
+
+  twitter:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.mrs
+    path: ./ruleset/twitter.mrs
+
+  xai:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/xai.mrs
+    path: ./ruleset/xai.mrs
+
+  microsoft:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
+    path: ./ruleset/microsoft.mrs
+
+  gfw:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs
+    path: ./ruleset/gfw.mrs
+
+  private:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    path: ./ruleset/private.mrs
+
+  cn:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    path: ./ruleset/cn.mrs
+
+  private-ip:
+    <<: *rule-mrs-ipcidr
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
+    path: ./ruleset/private-ip.mrs
+
+  cn-ip:
+    <<: *rule-mrs-ipcidr
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    path: ./ruleset/cn-ip.mrs
+
+rules:
+  # 1. 自定义核心优先规则
+  - RULE-SET,g-proxy-safe,🔒 Proxy-Safe
+  - RULE-SET,g-proxy-quick,🚀 Proxy-Quick
+  # 2. AI 服务（锁死 T3 纯净 IP）
+  - RULE-SET,openai,🤖 AI-Proxy
+  - RULE-SET,anthropic,🤖 AI-Proxy
+  - RULE-SET,google-gemini,🤖 AI-Proxy
+  # 3. 测速域名（必须位于 🏡 Direct 之前，避免被 doodto.top 吞掉）
+  - RULE-SET,g-proxy-speedtest,⚡ SpeedTest
+  # 4. 直连规则
+  - RULE-SET,g-direct,🏡 Direct
+  - RULE-SET,apple,🏡 Direct
+  # 5. 开发、媒体与高频应用
+  - RULE-SET,g-cursor,✨ Cursor
+  - RULE-SET,github,📘 GitHub
+  - RULE-SET,tiktok,👯‍♂️ TikTok
+  - RULE-SET,youtube,📺 YouTube
+  - RULE-SET,twitter,🐦 X
+  - RULE-SET,xai,🐦 X
+  # 其余海外 AI 兜底走 🤖 AI-Proxy
+  - RULE-SET,category-ai-non-cn,🤖 AI-Proxy
+  # 6. 金融/交易（锁死 T3 纯净 IP）
+  - RULE-SET,g-tiger-trade,tiger-trade
+  # 7. 海外明确规则
+  - RULE-SET,gfw,🌍 国外
+  - RULE-SET,microsoft,🌍 国外
+  # 8. 白名单兜底：放行局域网与国内域名/IP，未命中流量统一走 🌍 国外
+  - RULE-SET,private,🏠 国内
+  - RULE-SET,private-ip,🏠 国内,no-resolve
+  - RULE-SET,cn,🏠 国内
+  - RULE-SET,cn-ip,🏠 国内,no-resolve
+  - MATCH,🌍 国外

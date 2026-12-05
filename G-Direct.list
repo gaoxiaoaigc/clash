@@ -1,12 +1,15 @@
-# 该列表为不需要使用代理的海外网站
+# 该列表为不需要使用代理的网站（已移除已被 MetaCubeX 国内规则全端覆盖的 bochk.com）
 
 DOMAIN-SUFFIX,todesk.com
 DOMAIN-SUFFIX,tailscale.com
-
-# 中国银行（香港）
-DOMAIN-SUFFIX,bochk.com
 
 # 汇丰银行（香港）
 DOMAIN-SUFFIX,hsbc.com.hk
 DOMAIN-SUFFIX,vv1865.com
 DOMAIN,lptag.liveperson.net
+
+# Jump Desktop（配合软路由 fake-ip-filter + 国内 DoH 直连）
+DOMAIN-SUFFIX,jumpdesktop.com
+
+# 自建内网相关域名
+DOMAIN-SUFFIX,myaibot.vip

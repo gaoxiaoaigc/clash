@@ -13,3 +13,7 @@ DOMAIN-SUFFIX,jumpdesktop.com
 
 # 自建内网相关域名
 DOMAIN-SUFFIX,myaibot.vip
+
+# 国内字节系 SDK / 埋点（MetaCubeX cn.mrs 未收录，且不在 tiktok.mrs 中）
+DOMAIN-SUFFIX,snssdk.com
+DOMAIN-SUFFIX,ctobsnssdk.com

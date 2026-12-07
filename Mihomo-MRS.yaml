@@ -411,11 +411,6 @@ rule-providers:
     url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Direct.list
     path: ./rule_provider/g-direct.list
 
-  g-cursor:
-    <<: *rule-custom
-    url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Cursor.list
-    path: ./rule_provider/g-cursor.list
-
   g-tiger-trade:
     <<: *rule-custom
     url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/tiger-trade.list
@@ -446,6 +441,11 @@ rule-providers:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
     path: ./rule_provider/apple.mrs
+
+  cursor:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cursor.mrs
+    path: ./rule_provider/cursor.mrs
 
   github:
     <<: *rule-mrs-domain
@@ -519,7 +519,7 @@ rules:
   - RULE-SET,g-direct,🏡 Direct
   - RULE-SET,apple,🏡 Direct
   # 5. 开发、媒体与高频应用
-  - RULE-SET,g-cursor,✨ Cursor
+  - RULE-SET,cursor,✨ Cursor
   - RULE-SET,github,📘 GitHub
   - RULE-SET,tiktok,👯‍♂️ TikTok
   - RULE-SET,youtube,📺 YouTube

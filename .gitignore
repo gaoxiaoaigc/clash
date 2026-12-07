@@ -3,3 +3,9 @@
 
 # macOS
 .DS_Store
+
+# 防止含真实节点凭据/密钥的配置误提交到公开仓库
+online-openclash-*.yaml
+*secret*
+*private*.yaml
+sub-store*.json

@@ -70,22 +70,47 @@ dns:
     "rule-set:cn":
       - https://dns.alidns.com/dns-query
       - https://doh.pub/dns-query
+  fake-ip-filter-mode: blacklist
   fake-ip-filter:
+    # 局域网与系统连通性检测
     - "*.lan"
     - "*.local"
-    - "+.jumpdesktop.com"
-    - "localhost.ptlogin2.qq.com"
+    - "*.localdomain"
+    - "*.home.arpa"
     - "+.msftconnecttest.com"
     - "+.msftncsi.com"
+    - "cable.auth.com"
+    - "network-test.debian.org"
+    - "detectportal.firefox.com"
+    # NTP 时间同步
     - "time.*.com"
+    - "time.*.gov"
+    - "time.*.edu.cn"
+    - "time.*.apple.com"
+    - "time-ios.apple.com"
     - "ntp.*.com"
+    # 远程桌面、Tailscale 与自用服务
+    - "+.jumpdesktop.com"
+    - "+.tailscale.com"
+    - "+.ts.net"
+    - "+.doodto.top"
+    - "+.myaibot.vip"
+    # 国内常用本地鉴权与服务
+    - "localhost.ptlogin2.qq.com"
+    - "localhost.*.weixin.qq.com"
+    - "+.qq.com"
+    - "+.tencent.com"
+    - "Mijia Cloud"
+    # 私有与国内域名统一返回真实 IP（保障 Mac / Android 体验，OpenClash 会自动合并去重）
+    - "rule-set:private"
+    - "rule-set:cn"
 
 # 节点订阅集合（请通过 Sub-Store「文件」或本地替换为你的 Sub-Store Clash Meta 订阅地址）
 proxy-providers:
   all-nodes:
     type: http
     url: "https://REPLACE_WITH_YOUR_SUB_STORE_URL"
-    path: ./proxy_providers/all-nodes.yaml
+    path: ./proxy_provider/all-nodes.yaml
     interval: 3600
     health-check:
       enable: true
@@ -136,9 +161,10 @@ x-url-test: &url-test-base
   use:
     - all-nodes
   url: https://www.gstatic.com/generate_204
-  interval: 60
+  interval: 300
   tolerance: 50
   timeout: 5000
+  lazy: true
 
 proxy-groups:
   # ========== 策略组：安全组（Fail-Closed，默认走 lyd-t3，严禁 DIRECT） ==========
@@ -272,8 +298,9 @@ proxy-groups:
     filter: "(?i)(sv-reality-t3|sv-hy2-t3|t3-reality-direct|ali-|us-east-)"
     exclude-filter: "(?i)worker"
     url: https://www.gstatic.com/generate_204
-    interval: 60
+    interval: 300
     timeout: 5000
+    lazy: true
 
   # lyd-sv-t3：仅包含通过 raksmart-sv 中转到达 T3 的节点（sv-reality-t3 → sv-hy2-t3）
   - name: lyd-sv-t3
@@ -282,8 +309,9 @@ proxy-groups:
       - all-nodes
     filter: "(?i)(sv-reality-t3|sv-hy2-t3)"
     url: https://www.gstatic.com/generate_204
-    interval: 60
+    interval: 300
     timeout: 5000
+    lazy: true
 
   # lyd-sv：raksmart-sv 美西直出高速组（sv-hy2-direct / sv-reality-direct）
   - name: lyd-sv
@@ -366,115 +394,118 @@ rule-providers:
   g-proxy-safe:
     <<: *rule-custom
     url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Proxy-Safe.list
-    path: ./ruleset/g-proxy-safe.list
+    path: ./rule_provider/g-proxy-safe.list
 
   g-proxy-quick:
     <<: *rule-custom
     url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Proxy-Quick.list
-    path: ./ruleset/g-proxy-quick.list
+    path: ./rule_provider/g-proxy-quick.list
 
   g-proxy-speedtest:
     <<: *rule-custom
     url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Proxy-SpeedTest.list
-    path: ./ruleset/g-proxy-speedtest.list
+    path: ./rule_provider/g-proxy-speedtest.list
 
   g-direct:
     <<: *rule-custom
     url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Direct.list
-    path: ./ruleset/g-direct.list
+    path: ./rule_provider/g-direct.list
 
   g-cursor:
     <<: *rule-custom
     url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/G-Cursor.list
-    path: ./ruleset/g-cursor.list
+    path: ./rule_provider/g-cursor.list
 
   g-tiger-trade:
     <<: *rule-custom
     url: https://raw.githubusercontent.com/gaoxiaoaigc/clash/refs/heads/main/tiger-trade.list
-    path: ./ruleset/g-tiger-trade.list
+    path: ./rule_provider/g-tiger-trade.list
 
   # MetaCubeX/meta-rules-dat 官方 .mrs 二进制规则集
   openai:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs
-    path: ./ruleset/openai.mrs
+    path: ./rule_provider/openai.mrs
 
   anthropic:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.mrs
-    path: ./ruleset/anthropic.mrs
+    path: ./rule_provider/anthropic.mrs
 
   google-gemini:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.mrs
-    path: ./ruleset/google-gemini.mrs
+    path: ./rule_provider/google-gemini.mrs
 
   category-ai-non-cn:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs
-    path: ./ruleset/category-ai-non-cn.mrs
+    path: ./rule_provider/category-ai-non-cn.mrs
 
   apple:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
-    path: ./ruleset/apple.mrs
+    path: ./rule_provider/apple.mrs
 
   github:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
-    path: ./ruleset/github.mrs
+    path: ./rule_provider/github.mrs
 
   tiktok:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs
-    path: ./ruleset/tiktok.mrs
+    path: ./rule_provider/tiktok.mrs
 
   youtube:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
-    path: ./ruleset/youtube.mrs
+    path: ./rule_provider/youtube.mrs
 
   twitter:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.mrs
-    path: ./ruleset/twitter.mrs
+    path: ./rule_provider/twitter.mrs
 
   xai:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/xai.mrs
-    path: ./ruleset/xai.mrs
+    path: ./rule_provider/xai.mrs
 
   microsoft:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
-    path: ./ruleset/microsoft.mrs
+    path: ./rule_provider/microsoft.mrs
 
   gfw:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs
-    path: ./ruleset/gfw.mrs
+    path: ./rule_provider/gfw.mrs
 
   private:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
-    path: ./ruleset/private.mrs
+    path: ./rule_provider/private.mrs
 
   cn:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
-    path: ./ruleset/cn.mrs
+    path: ./rule_provider/cn.mrs
 
   private-ip:
     <<: *rule-mrs-ipcidr
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
-    path: ./ruleset/private-ip.mrs
+    path: ./rule_provider/private-ip.mrs
 
   cn-ip:
     <<: *rule-mrs-ipcidr
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
-    path: ./ruleset/cn-ip.mrs
+    path: ./rule_provider/cn-ip.mrs
 
 rules:
+  # 0. 防 DoH 回环：确保国内上游 DNS 始终直连，不受后续规则或规则集加载状态影响
+  - DOMAIN,dns.alidns.com,DIRECT
+  - DOMAIN,doh.pub,DIRECT
   # 1. 自定义核心优先规则
   - RULE-SET,g-proxy-safe,🔒 Proxy-Safe
   - RULE-SET,g-proxy-quick,🚀 Proxy-Quick

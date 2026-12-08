@@ -101,6 +101,17 @@ dns:
     - "+.qq.com"
     - "+.tencent.com"
     - "Mijia Cloud"
+    # STUN 与游戏主机联机（避免 Fake-IP 导致 NAT 检测失败或 P2P 异常）
+    - "+.stun.*.*"
+    - "+.stun.*.*.*"
+    - "+.stun.*.*.*.*"
+    - "+.stun.*.*.*.*.*"
+    - "+.srv.nintendo.net"
+    - "+.nintendowifi.net"
+    - "+.stun.playstation.net"
+    - "+.xboxlive.com"
+    - "xbox.*.microsoft.com"
+    - "xbox.*.*.microsoft.com"
     # 私有与国内域名统一返回真实 IP（保障 Mac / Android 体验，OpenClash 会自动合并去重）
     - "rule-set:private"
     - "rule-set:cn"
@@ -198,6 +209,10 @@ proxy-groups:
     proxies: *fast-proxies
 
   - name: 🐦 X
+    type: select
+    proxies: *fast-proxies
+
+  - name: 🎮 Roblox
     type: select
     proxies: *fast-proxies
 
@@ -481,6 +496,11 @@ rule-providers:
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/xai.mrs
     path: ./rule_provider/xai.mrs
 
+  roblox:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/roblox.mrs
+    path: ./rule_provider/roblox.mrs
+
   microsoft:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
@@ -535,6 +555,7 @@ rules:
   - RULE-SET,youtube,📺 YouTube
   - RULE-SET,twitter,🐦 X
   - RULE-SET,xai,🐦 X
+  - RULE-SET,roblox,🎮 Roblox
   # 其余海外 AI 兜底走 🤖 AI-Proxy
   - RULE-SET,category-ai-non-cn,🤖 AI-Proxy
   # 6. 金融/交易（锁死 T3 纯净 IP）

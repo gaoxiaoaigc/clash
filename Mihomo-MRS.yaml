@@ -216,6 +216,22 @@ proxy-groups:
     type: select
     proxies: *fast-proxies
 
+  # 海外游戏（默认走 lyd-sv-game 手动锁定 SV 单协议，支持完整 UDP 且避免 url-test 漂移；排除无公网 UDP 的 T3 组）
+  - name: 🎮 海外游戏
+    type: select
+    proxies:
+      - lyd-sv-game
+      - 港台日新韩-自动
+      - 日本-自动
+      - 香港-自动
+      - 台湾-自动
+      - 新加坡-自动
+      - 韩国-自动
+      - 美国-自动
+      - 所有-自动
+      - DIRECT
+      - REJECT
+
   # ========== 策略组：其他分流 ==========
   - name: ✨ Cursor
     type: select
@@ -336,6 +352,13 @@ proxy-groups:
   - name: lyd-sv
     <<: *url-test-base
     filter: "(?i)(sv-hy2-direct|sv-reality-direct)"
+
+  # lyd-sv-game：游戏专用手动选协议组（平时锁 sv-reality-direct 稳延迟，晚高峰手切 sv-hy2-direct 抗丢包，避免 url-test 游戏中途切换）
+  - name: lyd-sv-game
+    type: select
+    use:
+      - all-nodes
+    filter: "(?i)(sv-reality-direct|sv-hy2-direct)"
 
   # lyd：包含除 lyd-cf 之外的所有自建节点
   - name: lyd
@@ -501,6 +524,22 @@ rule-providers:
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/roblox.mrs
     path: ./rule_provider/roblox.mrs
 
+  category-games-non-cn:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games-!cn.mrs
+    path: ./rule_provider/category-games-non-cn.mrs
+
+  game-classical:
+    <<: *rule-custom
+    interval: 86400
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Game/Game.list
+    path: ./rule_provider/game-classical.list
+
+  discord:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/discord.mrs
+    path: ./rule_provider/discord.mrs
+
   microsoft:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
@@ -556,6 +595,9 @@ rules:
   - RULE-SET,twitter,🐦 X
   - RULE-SET,xai,🐦 X
   - RULE-SET,roblox,🎮 Roblox
+  - RULE-SET,category-games-non-cn,🎮 海外游戏
+  - RULE-SET,game-classical,🎮 海外游戏,no-resolve
+  - RULE-SET,discord,🎮 海外游戏
   # 其余海外 AI 兜底走 🤖 AI-Proxy
   - RULE-SET,category-ai-non-cn,🤖 AI-Proxy
   # 6. 金融/交易（锁死 T3 纯净 IP）

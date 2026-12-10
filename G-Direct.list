@@ -17,3 +17,8 @@ DOMAIN-SUFFIX,myaibot.vip
 # 国内字节系 SDK / 埋点（MetaCubeX cn.mrs 未收录，且不在 tiktok.mrs 中）
 DOMAIN-SUFFIX,snssdk.com
 DOMAIN-SUFFIX,ctobsnssdk.com
+
+# 国服暴雪/网易游戏域名（避免被 blackmatrix7 Game.list 误代理）
+DOMAIN-SUFFIX,bnet.163.com
+DOMAIN-SUFFIX,di.res.netease.com
+DOMAIN-SUFFIX,heroes.nos.netease.com

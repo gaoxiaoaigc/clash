@@ -64,13 +64,7 @@ dns:
       - 240.0.0.0/4
       - 0.0.0.0/32
   nameserver-policy:
-    "+.jumpdesktop.com":
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
-    "+.tailscale.com":
-      - https://dns.alidns.com/dns-query
-      - https://doh.pub/dns-query
-    "+.hsbc.com.hk":
+    "rule-set:g-direct":
       - https://dns.alidns.com/dns-query
       - https://doh.pub/dns-query
     "rule-set:apple":

@@ -27,3 +27,6 @@ DOMAIN-SUFFIX,heroes.nos.netease.com
 DOMAIN-SUFFIX,pool.ntp.org
 DOMAIN-SUFFIX,kuaishouzt.com
 DOMAIN-SUFFIX,mmstat.com
+
+# Google Play 下载 CDN（国内/海外 DNS 均解析至大陆 GGC 节点，需直连避免境外节点回连超时）
+DOMAIN-SUFFIX,xn--ngstr-lra8j.com

@@ -67,6 +67,15 @@ dns:
     "+.jumpdesktop.com":
       - https://dns.alidns.com/dns-query
       - https://doh.pub/dns-query
+    "+.tailscale.com":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+    "+.hsbc.com.hk":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+    "rule-set:apple":
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
     "rule-set:cn":
       - https://dns.alidns.com/dns-query
       - https://doh.pub/dns-query
@@ -89,6 +98,7 @@ dns:
     - "time.*.apple.com"
     - "time-ios.apple.com"
     - "ntp.*.com"
+    - "+.pool.ntp.org"
     # 远程桌面、Tailscale 与自用服务
     - "+.jumpdesktop.com"
     - "+.tailscale.com"
@@ -504,6 +514,11 @@ rule-providers:
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs
     path: ./rule_provider/tiktok.mrs
 
+  bytedance-non-cn:
+    <<: *rule-mrs-domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bytedance@!cn.mrs
+    path: ./rule_provider/bytedance-non-cn.mrs
+
   youtube:
     <<: *rule-mrs-domain
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
@@ -582,7 +597,7 @@ rules:
   - RULE-SET,anthropic,🤖 AI-Proxy
   - RULE-SET,google-gemini,🤖 AI-Proxy
   - RULE-SET,apple-intelligence,🍎 AppleAI
-  # 3. 测速域名（必须位于 🏡 Direct 之前，避免被 doodto.top 吞掉）
+  # 3. 测速域名（位于 🏡 Direct 之前，确保优先走测速策略组）
   - RULE-SET,g-proxy-speedtest,⚡ SpeedTest
   # 4. 直连规则
   - RULE-SET,g-direct,🏡 Direct
@@ -591,6 +606,10 @@ rules:
   - RULE-SET,cursor,✨ Cursor
   - RULE-SET,github,📘 GitHub
   - RULE-SET,tiktok,👯‍♂️ TikTok
+  - RULE-SET,bytedance-non-cn,👯‍♂️ TikTok
+  - DOMAIN-SUFFIX,capcutstatic.com,👯‍♂️ TikTok
+  - DOMAIN-SUFFIX,capcutapi.com,👯‍♂️ TikTok
+  - DOMAIN-SUFFIX,byteintl.com,👯‍♂️ TikTok
   - RULE-SET,youtube,📺 YouTube
   - RULE-SET,twitter,🐦 X
   - RULE-SET,xai,🐦 X

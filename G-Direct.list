@@ -22,3 +22,8 @@ DOMAIN-SUFFIX,ctobsnssdk.com
 DOMAIN-SUFFIX,bnet.163.com
 DOMAIN-SUFFIX,di.res.netease.com
 DOMAIN-SUFFIX,heroes.nos.netease.com
+
+# 实测软路由 MATCH 补漏（NTP 与国内业务/埋点）
+DOMAIN-SUFFIX,pool.ntp.org
+DOMAIN-SUFFIX,kuaishouzt.com
+DOMAIN-SUFFIX,mmstat.com

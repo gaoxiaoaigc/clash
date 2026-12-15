@@ -1,0 +1,144 @@
+# FlClash / Mihomo · 家庭回流专用
+# Sub-Store 的 mihomo-local 只填入 local-router 订阅的节点，不包含管理地址。
+# 独立使用时请将 all-nodes 的 payload 替换成节点列表。
+mixed-port: 7890
+allow-lan: false
+bind-address: "127.0.0.1"
+mode: rule
+log-level: warning
+ipv6: true
+unified-delay: true
+tcp-concurrent: true
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+
+dns:
+  enable: true
+  ipv6: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver: [223.5.5.5, 119.29.29.29]
+  proxy-server-nameserver: [223.5.5.5, 119.29.29.29]
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  fake-ip-filter:
+    - "+.lan"
+    - "+.local"
+    - "+.home.arpa"
+    - "+.ts.net"
+    - "+.tailscale.com"
+    - home.doodto.top
+    - home6.doodto.top
+    - work.doodto.top
+    - work6.doodto.top
+    - dns.alidns.com
+    - doh.pub
+
+proxy-providers:
+  all-nodes:
+    type: inline
+    payload: []
+    health-check:
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 300
+      timeout: 5000
+      lazy: true
+
+proxy-groups:
+  # 手选地点或单条链路。每个地点内部按订阅顺序回退，不跨地点测速。
+  - name: local-router
+    type: select
+    proxies:
+      - 🏡 Home31 自动
+      - 🏢 Work32 自动
+    use:
+      - all-nodes
+    filter: "^(home31|work32)-(reality|hy2)-v[46]$"
+    empty-fallback: REJECT
+
+  - name: 🏡 Home31 自动
+    type: fallback
+    use:
+      - all-nodes
+    filter: "^home31-(reality|hy2)-v[46]$"
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    timeout: 5000
+    lazy: true
+
+  - name: 🏢 Work32 自动
+    type: fallback
+    use:
+      - all-nodes
+    filter: "^work32-(reality|hy2)-v[46]$"
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    timeout: 5000
+    lazy: true
+
+# 只沿用国内与私有地址规则，外部规则集通过家庭入口下载。
+rule-providers:
+  private:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    proxy: local-router
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs
+    path: ./rule_provider/private.mrs
+  private-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    proxy: local-router
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/private.mrs
+    path: ./rule_provider/private-ip.mrs
+  cn:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    proxy: local-router
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    path: ./rule_provider/cn.mrs
+  cn-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    proxy: local-router
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    path: ./rule_provider/cn-ip.mrs
+
+rules:
+  - DOMAIN,home.doodto.top,DIRECT
+  - DOMAIN,home6.doodto.top,DIRECT
+  - DOMAIN,work.doodto.top,DIRECT
+  - DOMAIN,work6.doodto.top,DIRECT
+  - DOMAIN,dns.alidns.com,DIRECT
+  - DOMAIN,doh.pub,DIRECT
+  - DOMAIN-SUFFIX,ts.net,DIRECT
+  - DOMAIN-SUFFIX,tailscale.com,DIRECT
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+  - IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve
+  - RULE-SET,private,DIRECT
+  - RULE-SET,private-ip,DIRECT,no-resolve
+  - RULE-SET,cn,DIRECT
+  - RULE-SET,cn-ip,DIRECT,no-resolve
+  - MATCH,local-router

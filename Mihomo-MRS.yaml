@@ -9,6 +9,7 @@
 #   2. 建议在 Sub-Store 节点排序中按 sv-reality-t3 → sv-hy2-t3 → t3-reality-direct → ali-* → us-east-* 排序，确保 lyd-t3 / lyd-sv-t3 的 fallback 严格按优先级容灾。
 #   3. 外部规则集全部使用 MetaCubeX/meta-rules-dat 每日自动构建的二进制 .mrs 文件，内置热更新（interval: 86400），无需重启内核。
 
+# 可选家庭回流。all-nodes 中的 home31-* 和 work32-* 只供手选，路由器需在本机覆写中排除自己。
 mixed-port: 7890
 allow-lan: true
 bind-address: "*"
@@ -140,6 +141,7 @@ x-safe-proxies: &safe-proxies
   - lyd-sv-t3
   - lyd
   - lyd-sv
+  - local-router
   - 所有-自动
   - lyd-cf
   - 港台日新韩-自动
@@ -159,6 +161,7 @@ x-fast-proxies: &fast-proxies
   - lyd-t3
   - 所有-自动
   - lyd
+  - local-router
   - DIRECT
   - lyd-cf
   - 港台日新韩-自动
@@ -226,6 +229,7 @@ proxy-groups:
     type: select
     proxies:
       - lyd-sv-game
+      - local-router
       - 港台日新韩-自动
       - 日本-自动
       - 香港-自动
@@ -245,6 +249,7 @@ proxy-groups:
       - lyd-sv-t3
       - lyd-t3
       - lyd-sv
+      - local-router
       - lyd-cf
       - DIRECT
       - 所有-自动
@@ -266,6 +271,7 @@ proxy-groups:
       - lyd-sv-t3
       - lyd-sv
       - lyd
+      - local-router
       - DIRECT
       - 所有-自动
       - lyd-cf
@@ -370,9 +376,42 @@ proxy-groups:
     <<: *url-test-base
     filter: "(?i)(sv-|t3-|us-east-|ali-|ap-northeast-)"
 
+  # 手选地点或单条链路。每个地点内部按订阅顺序回退，不跨地点测速。
+  - name: local-router
+    type: select
+    proxies:
+      - 🏡 Home31 自动
+      - 🏢 Work32 自动
+    use:
+      - all-nodes
+    filter: "^(home31|work32)-(reality|hy2)-v[46]$"
+    empty-fallback: REJECT
+
+  - name: 🏡 Home31 自动
+    type: fallback
+    use:
+      - all-nodes
+    filter: "^home31-(reality|hy2)-v[46]$"
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    timeout: 5000
+    lazy: true
+
+  - name: 🏢 Work32 自动
+    type: fallback
+    use:
+      - all-nodes
+    filter: "^work32-(reality|hy2)-v[46]$"
+    empty-fallback: REJECT
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    timeout: 5000
+    lazy: true
+
   - name: 所有-自动
     <<: *url-test-base
-    exclude-filter: "(?i)(us-east-|ali-|ap-northeast-|CF随机节点|sv-|t3-)"
+    exclude-filter: "(?i)(home31-|work32-|us-east-|ali-|ap-northeast-|CF随机节点|sv-|t3-)"
 
   - name: lyd-cf
     <<: *url-test-base

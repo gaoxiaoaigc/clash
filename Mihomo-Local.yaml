@@ -37,7 +37,6 @@ dns:
     - "+.lan"
     - "+.local"
     - "+.home.arpa"
-    - "+.ts.net"
     - "+.tailscale.com"
     - home.doodto.top
     - home6.doodto.top
@@ -91,7 +90,7 @@ proxy-groups:
     timeout: 5000
     lazy: true
 
-# 只沿用国内与私有地址规则，外部规则集通过家庭入口下载。
+# 两地局域网和 Tailscale 优先回流，其他私网与国内目标直连。
 rule-providers:
   private:
     type: http
@@ -133,10 +132,13 @@ rules:
   - DOMAIN,work6.doodto.top,DIRECT
   - DOMAIN,dns.alidns.com,DIRECT
   - DOMAIN,doh.pub,DIRECT
-  - DOMAIN-SUFFIX,ts.net,DIRECT
+  # 内网与 Tailscale 先于通用私网规则匹配。
+  - DOMAIN-SUFFIX,ts.net,local-router
+  - IP-CIDR,192.168.31.0/24,local-router,no-resolve
+  - IP-CIDR,192.168.32.0/24,local-router,no-resolve
+  - IP-CIDR,100.64.0.0/10,local-router,no-resolve
+  - IP-CIDR6,fd7a:115c:a1e0::/48,local-router,no-resolve
   - DOMAIN-SUFFIX,tailscale.com,DIRECT
-  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
-  - IP-CIDR6,fd7a:115c:a1e0::/48,DIRECT,no-resolve
   - RULE-SET,private,DIRECT
   - RULE-SET,private-ip,DIRECT,no-resolve
   - RULE-SET,cn,DIRECT

@@ -38,6 +38,8 @@ dns:
     - "+.local"
     - "+.home.arpa"
     - "+.tailscale.com"
+    - "+.tailcat.dev"
+    - "+.ipn.dev"
     - home.doodto.top
     - home6.doodto.top
     - work.doodto.top
@@ -139,6 +141,17 @@ rules:
   - IP-CIDR,100.64.0.0/10,local-router,no-resolve
   - IP-CIDR6,fd7a:115c:a1e0::/48,local-router,no-resolve
   - DOMAIN-SUFFIX,tailscale.com,DIRECT
+  # Tailcat 公共中继与 STUN 直连，避免绕回异地回流节点（含裸 IP 探测）
+  - DOMAIN-SUFFIX,tailcat.dev,DIRECT
+  - DOMAIN-SUFFIX,ipn.dev,DIRECT
+  - IP-CIDR,172.238.7.124/32,DIRECT,no-resolve
+  - IP-CIDR,185.178.202.197/32,DIRECT,no-resolve
+  - IP-CIDR,199.38.181.166/32,DIRECT,no-resolve
+  - IP-CIDR,208.111.39.38/32,DIRECT,no-resolve
+  - IP-CIDR6,2600:3c18::2000:31ff:fe29:e8e8/128,DIRECT,no-resolve
+  - IP-CIDR6,2607:f740:0:3f::720/128,DIRECT,no-resolve
+  - IP-CIDR6,2607:f740:f::26b/128,DIRECT,no-resolve
+  - IP-CIDR6,2a00:dd80:20::207/128,DIRECT,no-resolve
   - RULE-SET,private,DIRECT
   - RULE-SET,private-ip,DIRECT,no-resolve
   - RULE-SET,cn,DIRECT

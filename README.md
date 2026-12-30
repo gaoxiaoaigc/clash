@@ -47,7 +47,7 @@ Sub-Store 从本仓库 `main` 分支读取四份模板。两份 Mihomo 日常配
 | [G-Proxy-Safe.list](./G-Proxy-Safe.list) | Proxy-Safe | Claude 登录与风控、Cloudflare、Zed 等 |
 | [G-Proxy-Quick.list](./G-Proxy-Quick.list) | Proxy-Quick | Homebrew、Vercel、Arc 等 |
 | [G-Proxy-SpeedTest.list](./G-Proxy-SpeedTest.list) | SpeedTest | 单独指定测速站点的出口 |
-| [G-Direct.list](./G-Direct.list) | Direct | Jump Desktop、国服游戏、Google Play 下载节点等 |
+| [G-Direct.list](./G-Direct.list) | Direct | Chatterfly、Tailcat、Jump Desktop、国服游戏、Google Play 下载节点等 |
 | [tiger-trade.list](./tiger-trade.list) | tiger-trade | 老虎证券交易、区域门户和备用域名 |
 
 ### DNS 与域名识别
@@ -64,8 +64,11 @@ Mihomo 日常模板开启 Fake-IP 和 IPv6。阿里、腾讯的加密 DNS 服务
 | --- | --- |
 | 回流入口域名、国内 DNS 上游 | 从当前网络直连，避免连接绕回自身 |
 | 两地内网、`ts.net`、Tailscale IPv4 / IPv6 地址段 | 优先送到所选路由器，再由它访问目标 |
+| Tailcat 公共中继与 STUN 探测 | 从当前网络直连，避免绕回所选路由器 |
 | `tailscale.com`、其他私网和命中国内规则的目标 | 从当前网络直连 |
 | 其余流量 | 送回所选路由器，沿用它的日常分流规则和当前出口选择 |
+
+**普通业务域名只在日常规则中维护。** 回流模板只做基础分流，不逐个补充应用域名，也不引入整份 `G-Direct.list`。例如，手机访问 `hub-cq.chatterfly.com` 时，如果回流模板没有匹配到国内规则，就交给软路由，由软路由按 `G-Direct.list` 选择直连。此时手机显示 `local-router` 是正常的。
 
 例如，出差时选「Home31 自动」，访问办公室设备会先到家里的路由器，再通过两地子网路由到办公室。访问命中国内规则的网站仍走出差地网络。手机无需同时开启 Tailscale VPN。
 

@@ -3,6 +3,13 @@
 DOMAIN-SUFFIX,todesk.com
 DOMAIN-SUFFIX,tailscale.com
 
+# Tailcat 公共中继与 STUN（直接访问 IP 的规则放在日常模板中）
+DOMAIN-SUFFIX,tailcat.dev
+DOMAIN-SUFFIX,ipn.dev
+
+# Chatterfly 语音输入法
+DOMAIN-SUFFIX,chatterfly.com
+
 # 汇丰银行（香港）
 DOMAIN-SUFFIX,hsbc.com.hk
 DOMAIN-SUFFIX,vv1865.com

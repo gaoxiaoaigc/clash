@@ -97,6 +97,8 @@ dns:
     # 远程桌面、Tailscale 与自用服务
     - "+.jumpdesktop.com"
     - "+.tailscale.com"
+    - "+.tailcat.dev"
+    - "+.ipn.dev"
     - "+.ts.net"
     - "+.doodto.top"
     - "+.myaibot.vip"
@@ -105,6 +107,7 @@ dns:
     - "localhost.*.weixin.qq.com"
     - "+.qq.com"
     - "+.tencent.com"
+    - "+.chatterfly.com"
     - "Mijia Cloud"
     # STUN 与游戏主机联机（避免 Fake-IP 导致 NAT 检测失败或 P2P 异常）
     - "+.stun.*.*"
@@ -595,6 +598,15 @@ rules:
   # 3. 测速域名（位于 🏡 Direct 之前，确保优先走测速策略组）
   - RULE-SET,g-proxy-speedtest,⚡ SpeedTest
   # 4. 直连规则
+  # Tailcat 中继与 STUN 探测用到的 IP，域名由 g-direct 匹配
+  - IP-CIDR,172.238.7.124/32,DIRECT,no-resolve
+  - IP-CIDR,185.178.202.197/32,DIRECT,no-resolve
+  - IP-CIDR,199.38.181.166/32,DIRECT,no-resolve
+  - IP-CIDR,208.111.39.38/32,DIRECT,no-resolve
+  - IP-CIDR6,2600:3c18::2000:31ff:fe29:e8e8/128,DIRECT,no-resolve
+  - IP-CIDR6,2607:f740:0:3f::720/128,DIRECT,no-resolve
+  - IP-CIDR6,2607:f740:f::26b/128,DIRECT,no-resolve
+  - IP-CIDR6,2a00:dd80:20::207/128,DIRECT,no-resolve
   - RULE-SET,g-direct,🏡 Direct
   - RULE-SET,apple,🏡 Direct
   # 5. 开发、媒体与高频应用
